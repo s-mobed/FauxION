@@ -27,10 +27,10 @@ module from its matching environment.
 From this directory, install the package in each environment:
 
 ```bash
-conda env create -n simulation_env.yml
+conda env create -f simulation_env.yml
 conda activate simulation
 
-conda env create -n phastsim_env.yml
+conda env create -f phastsim_env.yml
 conda activate phastsim
 ```
 
