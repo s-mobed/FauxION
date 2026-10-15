@@ -1,0 +1,20 @@
+# Badread parameters
+# parameters such as junk reads rate (JR), random reads rate (RR), glitch rate (GR) 
+# are defined by users quality presets, below you can see the good and bad presets
+# users can add more and the names should match those in the quality column in the recipe.csv
+# chimera rate (CR) is set in the recipe.csv, as this can be useful to vary by sample
+
+quality:
+  good:
+    JR: 1
+    RR: 1
+    G: "10000,25,25"
+  bad:
+    JR: 3
+    RR: 3
+    G: "1000,100,100"
+
+# badreads length parameter
+length:
+  size: 1200
+  stdev: 120
