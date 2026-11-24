@@ -13,8 +13,13 @@ quality:
     JR: 3
     RR: 3
     G: "1000,100,100"
+  junk:
+    JR: 40
+    RR: 40
+    G: "10000,25,25"
+
 
 # badreads length parameter
 length:
-  size: 1200
-  stdev: 120
+  size: 1150
+  stdev: 115

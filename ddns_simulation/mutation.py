@@ -128,8 +128,6 @@ def run(args):
                         continue          # identical reference, already saved
                     ref_written.add(record.id)
                 SeqIO.write(record, outfiles[record.id], "fasta")
-                
-
 
             # remove the replicate fasta now that it has been split up
             os.remove(fasta_path)
