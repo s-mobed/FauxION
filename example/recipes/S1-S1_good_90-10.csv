@@ -1,0 +1,11 @@
+barcode,combination,abundance,quantity,quality,chimera_rate
+barcode01,sabin1_00+sabin1_01,90:10,300x,good,2
+barcode02,sabin1_00+sabin1_02,90:10,300x,good,2
+barcode03,sabin1_00+sabin1_03,90:10,300x,good,2
+barcode04,sabin1_00+sabin1_04,90:10,300x,good,2
+barcode05,sabin1_01+sabin1_02,90:10,300x,good,2
+barcode06,sabin1_01+sabin1_03,90:10,300x,good,2
+barcode07,sabin1_01+sabin1_04,90:10,300x,good,2
+barcode08,sabin1_02+sabin1_03,90:10,300x,good,2
+barcode09,sabin1_02+sabin1_04,90:10,300x,good,2
+barcode10,sabin1_03+sabin1_04,90:10,300x,good,2

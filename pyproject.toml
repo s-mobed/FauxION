@@ -3,8 +3,8 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ddns_simulation"
+name = "fauxion"
 version = "0.1.0"
 
 [project.scripts]
-ddns_simulation = "ddns_simulation.cli:main"
+fauxion = "fauxion.cli:main"

@@ -1,78 +1,77 @@
-# DDNS simulation
+# FauxION
 
-This package builds simulated sequencing runs from mutated reference sequences.
+FauxION builds simulated Nanopore sequencing runs from mutated reference
+sequences.
+
 It provides commands to:
 
-1. Generate mutated sequences with PhastSim from a reference FASTA and a
-   Newick tree.
+1. Generate mutated sequences and ground-truth VCF files with seq-gen.
 2. Build per-barcode FASTQ reads with Badread from a recipe CSV.
-3. A batch mode for step 2 if a folder with recipes is provided.
+3. Batch-build runs for every valid recipe in a directory.
 
 ## Requirements
 
-- Python with Biopython and PyYAML available in the environments used by the
-  package.
-- [PhastSim](https://github.com/NicolaDM/phastSim) for mutation simulation.
-- [Badread](https://github.com/rrwick/Badread) for FASTQ simulation.
-- Conda, with environments named `phastsim` and `simulation`. The command-line
-  dispatcher sends `mutation` to `phastsim` and `runbuilder`/`batchbuild` to
-  `simulation`. If already running in the matching environment, it runs the
-  command there directly.
-
-The package's `pyproject.toml` defines the command-line entry point but does
-not install these Python or external-tool dependencies. Install this package
-and its required dependencies in both named environments, or invoke each
-module from its matching environment.
-
-From this directory, install the package in each environment:
+- Python with Biopython and PyYAML.
+- [seq-gen](https://github.com/rambaut/Seq-Gen) available on `PATH`.
+- [Badread](https://github.com/rrwick/Badread) available on `PATH`.
+- Conda, optionally using the provided `simulation` environment:
 
 ```bash
 conda env create -f simulation_env.yml
 conda activate simulation
-
-conda env create -f phastsim_env.yml
-conda activate phastsim
+pip install -e .
 ```
+
+The package depends on the external `seq-gen` and `badread` executables; they
+are not installed by `pip install -e .`.
 
 ## Commands
 
-Run these commands from the `ddns_simulation` directory so the default
-configuration paths (`configs/...`) resolve correctly. The installed
-`ddns_simulation` command dispatches to the configured Conda environment.
+Run these commands from the FauxION directory so default configuration paths
+(`configs/...`) resolve correctly.
 
 ### Generate mutated references
 
 ```bash
-ddns_simulation mutation \
-  --ref references/sabin_overhangs/AY184219_VP1_amplicon.fasta \
+fauxion mutate \
   --tree example/newicks/sabin1.nwk \
   --prefix sabin1 \
   --output mutants/sabin1 \
   --reps 10
 ```
 
-The mutation command accepts:
+The mutate command accepts:
 
-- `--ref`: input reference FASTA.
-- `--tree`: Newick tree whose leaf names and branch lengths define the
-  sequences to generate.
-- `--prefix`: prefix for PhastSim replicate files.
+- `--tree`: seq-gen input containing the reference name and sequence, partition
+  definitions, and Newick tree.
+- `--prefix`: prefix used below the output directory.
 - `--output`: output directory, created if needed.
-- `--reps`: number of PhastSim replicates (default: `10`).
-- `--config`: mutation YAML file (default:
-  `configs/mutation_config.yaml`).
-- `--verbose`: also print PhastSim standard output.
+- `--reps`: number of mutated sequences generated per leaf (default: `10`).
+- `--seed`: random seed for reproducibility. A random seed is generated when
+  omitted.
+- `--config`: mutation YAML file (default: `configs/mutate_config.yaml`).
+- `--verbose`: also print seq-gen log output.
 
-The example Newick trees contain a reference leaf and divergence leaves such
-as `sabin1_0.5` through `sabin1_5.0`, e.g. serotype_divergence-rate. The command
-runs PhastSim in parallel, then separates its FASTA records into `mutants/sabin1/fasta/<leaf>.fasta` and moves replicate mutation text files into `mutants/sabin1/mut_text/`. This
-directory layout is what the run builder expects. A random base seed is selected and
-printed for each mutation invocation; replicate seeds are derived from it.
+The seq-gen tree file starts with the number of sequences and sequence length,
+followed by the reference name and sequence, partition lines of the form
+`[size, rate]`, and the Newick tree. Partitions must cover the complete
+reference sequence. Examples trees can be seen under examples/newicks.
+
+For each seq-gen record, FauxION writes:
+
+```
+<output>/<prefix>/<leaf>/fasta/<name>.fasta
+<output>/<prefix>/<leaf>/vcf/<name>.vcf
+```
+
+Each VCF is the ground truth for the matching generated FASTA. It contains the
+SNP differences between the reference sequence and that generated sequence.
+Reference leaves are written once.
 
 ### Build one simulated run
 
 ```bash
-ddns_simulation runbuilder \
+fauxion build \
   --recipe example/recipes/S1-S1_good_50-50.csv \
   --mutants mutants \
   --output runs \
@@ -82,8 +81,7 @@ ddns_simulation runbuilder \
 The `--name` option is optional; by default, the output folder is named
 `DDNS_run_YYYY-MM-DD`. Other options are `--config` (default:
 `configs/runbuilder_config.yaml`), `--recipe`, `--mutants`, and `--output`.
-The `--mutants` option is the output folder of the first command mutation. Make
-sure that the mutated outfolder name matches the names in the combination column.
+The `--mutants` option is the output directory of the mutation command.
 
 The recipe CSV must have these columns, in this order:
 
@@ -114,7 +112,7 @@ barcode01,sabin1_0.5+sabin1_1.0,50:50,300x,good,2
    of chimeric reads that will generated in the sample.
 
 The example recipes use the `good` and `bad` quality presets. These configure
-Badread's junk-read, random-read, and glitch settings. Read length and standard
+Badread junk-read, random-read, and glitch settings. Read length and standard
 deviation are configured under `length`.
 
 The output run directory contains:
@@ -136,7 +134,7 @@ reference, and runs Badread. Up to eight barcode simulations run concurrently.
 ### Build runs from a directory of recipes
 
 ```bash
-ddns_simulation batchbuild \
+fauxion batchbuild \
   --recipes example/recipes \
   --mutants mutants \
   --output runs
@@ -149,10 +147,11 @@ It accepts `--config` to select a run-builder configuration.
 
 ## Configuration
 
-- [`configs/mutation_config.yaml`](configs/mutation_config.yaml) contains
-  PhastSim mutation, insertion, and deletion parameters.
+- [`configs/mutate_config.yaml`](configs/mutate_config.yaml) contains seq-gen
+  mutation parameters.
 - [`configs/runbuilder_config.yaml`](configs/runbuilder_config.yaml) contains
   the Badread quality presets and read-length settings.
 
-Pass `--config PATH` to either command to use a different YAML configuration.
-Configuration paths are interpreted relative to the current working directory.
+Pass `--config PATH` to `mutate`, `build`, or `batchbuild` to use a different
+YAML configuration. Configuration paths are interpreted relative to the
+current working directory.

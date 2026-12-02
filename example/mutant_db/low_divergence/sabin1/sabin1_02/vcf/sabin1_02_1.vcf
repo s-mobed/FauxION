@@ -1,0 +1,22 @@
+##fileformat=VCFv4.2
+##contig=<ID=sabin1,length=1106>
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+sabin1	133	.	G	T	.	.	.
+sabin1	143	.	C	T	.	.	.
+sabin1	179	.	G	A	.	.	.
+sabin1	267	.	A	G	.	.	.
+sabin1	342	.	G	A	.	.	.
+sabin1	345	.	C	G	.	.	.
+sabin1	513	.	G	A	.	.	.
+sabin1	676	.	G	A	.	.	.
+sabin1	695	.	A	T	.	.	.
+sabin1	701	.	A	G	.	.	.
+sabin1	712	.	G	A	.	.	.
+sabin1	792	.	C	A	.	.	.
+sabin1	802	.	G	A	.	.	.
+sabin1	804	.	T	C	.	.	.
+sabin1	834	.	C	T	.	.	.
+sabin1	898	.	C	T	.	.	.
+sabin1	901	.	C	A	.	.	.
+sabin1	929	.	G	A	.	.	.
+sabin1	986	.	A	T	.	.	.

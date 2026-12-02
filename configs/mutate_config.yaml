@@ -1,0 +1,9 @@
+# Seq-gen parameters
+MODEL: HKY
+TS_TV: 4.0          # transition/transversion ratio
+A_FREQ: 0.3
+C_FREQ: 0.2
+G_FREQ: 0.2
+T_FREQ: 0.3         # frequencies must sum to 1
+GAMMA_SHAPE: 0.5
+REF_SUFFIXES: [ref, "00"] # suffix of reference name in Phylipp Tree designating root, if integer it must be in quotes
