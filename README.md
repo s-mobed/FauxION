@@ -17,7 +17,7 @@ It provides commands to:
 - Conda, optionally using the provided `simulation` environment:
 
 ```bash
-conda env create -f simulation_env.yml
+conda env create -f environment.yml
 conda activate simulation
 pip install -e .
 ```
