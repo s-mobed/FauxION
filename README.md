@@ -8,19 +8,21 @@ It provides commands to:
 1. Generate mutated sequences and ground-truth VCF files with seq-gen.
 2. Build per-barcode FASTQ reads with Badread from a recipe CSV.
 3. Batch-build runs for every valid recipe in a directory.
+4. Generate seq-gen phylogenetic tree input with selected mutation distributions.
+5. View the average windowed variant distribution across a directory of VCF files.
 
 ## Requirements
 
-- Python with Biopython and PyYAML.
-- [seq-gen](https://github.com/rambaut/Seq-Gen) available on `PATH`.
-- [Badread](https://github.com/rrwick/Badread) available on `PATH`.
-- Conda, optionally using the provided `simulation` environment:
+Use the `simulation` conda environment to run Fauxion.
 
 ```bash
-conda env create -f environment.yml
+conda env create -f environment.yaml
 conda activate simulation
 pip install -e .
 ```
+
+The Python environment provides Biopython, NumPy, and PyYAML. NumPy is used by
+`phygen` and `view`.
 
 The package depends on the external `seq-gen` and `badread` executables; they
 are not installed by `pip install -e .`.
@@ -144,6 +146,87 @@ fauxion batchbuild \
 whose header matches the required columns exactly, and names each run after
 the CSV filename (without `.csv`). Other CSV files are skipped with a message.
 It accepts `--config` to select a run-builder configuration.
+
+### Generate phylogenetic tree input
+
+```bash
+fauxion phygen \
+  --reference example/mutant_db/high_divergence/sabin1/sabin1_00/fasta/sabin1_00_1.fasta \
+  --output example/newicks \
+  --name sabin1_custom.nwk \
+  --shape convex \
+  --partitions 5 \
+  --divergence_max 0.05 \
+  --divergence_interval 0.01
+```
+
+`phygen` creates a seq-gen input file from a reference FASTA. It divides the
+reference into mutation partitions and builds a ladder tree whose leaves
+represent the configured divergence levels. It does not run seq-gen itself;
+pass the generated file to seq-gen or use it as the `--tree` input to
+`fauxion mutate`.
+
+The options are:
+
+- `--reference`, `-r`: reference FASTA file.
+- `--output`, `-o`: directory for the generated tree file.
+- `--name`, `-n`: output file name (default: `tree.nwk`).
+- `--shape`, `-s`: mutation distribution shape: `flat`, `concave`, `convex`,
+  `left-bias`, or `right-bias`.
+- `--partitions`, `-p`: number of mutation partitions (default: `3`).
+- `--five_end`, `-5`: 1-based unmutated distance from the 5' end.
+- `--three_end`, `-3`: 1-based unmutated distance from the 3' end.
+- `--unmutated_regions`, `-u`: comma-separated 1-based inclusive regions that
+  must not mutate, such as `200-300,900-950`.
+- `--divergence_max`, `-d`: maximum leaf divergence in substitutions per site
+  (default: `0.05`).
+- `--divergence_interval`, `-i`: divergence step between leaves (default:
+  `0.01`). The root and all interval levels through the maximum are included.
+- `--min_len`: minimum partition length (default: `50` bp).
+
+Short mutable regions are absorbed into unmutated regions. Partition options
+that would create partitions shorter than `--min-len` are adjusted or rejected
+with a message.
+
+### Inspect VCF variant distributions
+
+```bash
+fauxion view example/mutant_db/high_divergence/sabin1/sabin1_05/vcf --window 20
+```
+
+`view` reads all `.vcf` and `.vcf.gz` files in a directory and reports an
+average variant distribution by reference window. It uses the contig and
+sequence length from the VCF header, binning variant positions by the selected
+window size.
+
+- The positional argument is the directory containing the VCF files.
+- `--window`, `-w`: window size in bases (default: `20`).
+
+The report includes the contig, reference length, file count, variants per
+file, overall divergence, and, for each window, the mean variant count,
+standard deviation, and mutation rate with a text bar. A VCF header must
+contain `##contig=<ID=...,length=...>`.
+
+Example output:
+```
+Contig: AY184219 | Length: 1106 | Files: 50 | Window: 90
+Variants per file: mean 54.9 (min 41, max 71) | Divergence: 0.0497
+
+window                mean       sd     rate  distribution
+      1-90           0.000    0.000   0.0000  
+     91-180          4.980    2.124   0.0553  ████████████████████████████████
+    181-270          6.080    1.805   0.0676  ████████████████████████████████████████
+    271-360          5.380    2.740   0.0598  ███████████████████████████████████
+    361-450          5.000    1.895   0.0556  ████████████████████████████████
+    451-540          4.940    2.307   0.0549  ████████████████████████████████
+    541-630          5.440    2.177   0.0604  ███████████████████████████████████
+    631-720          5.660    2.210   0.0629  █████████████████████████████████████
+    721-810          5.460    2.121   0.0607  ███████████████████████████████████
+    811-900          5.660    2.654   0.0629  █████████████████████████████████████
+    901-990          5.520    2.451   0.0613  ████████████████████████████████████
+    991-1080         0.820    0.873   0.0091  █████
+   1081-1106         0.000    0.000   0.0000  
+```
 
 ## Configuration
 
