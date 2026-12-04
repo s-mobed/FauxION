@@ -62,8 +62,8 @@ reference sequence. Examples trees can be seen under examples/newicks.
 For each seq-gen record, FauxION writes:
 
 ```
-<output>/<prefix>/<leaf>/fasta/<name>.fasta
-<output>/<prefix>/<leaf>/vcf/<name>.vcf
+<output>/<prefix>/fasta/<leaf>.fasta
+<output>/<prefix>/vcf/<leaf>/<name>.vcf
 ```
 
 Each VCF is the ground truth for the matching generated FASTA. It contains the
@@ -162,9 +162,8 @@ fauxion phygen \
 
 `phygen` creates a seq-gen input file from a reference FASTA. It divides the
 reference into mutation partitions and builds a ladder tree whose leaves
-represent the configured divergence levels. It does not run seq-gen itself;
-pass the generated file to seq-gen or use it as the `--tree` input to
-`fauxion mutate`.
+represent the configured divergence levels. Pass the generated file to the
+`--tree` input to `mutate`.
 
 The options are:
 
@@ -206,6 +205,11 @@ The report includes the contig, reference length, file count, variants per
 file, overall divergence, and, for each window, the mean variant count,
 standard deviation, and mutation rate with a text bar. A VCF header must
 contain `##contig=<ID=...,length=...>`.
+
+This provides a quick sanity check that `phygen` generated the desired distribution
+of mutations before using the mutated sequence to generate simulated reads. The example
+below shows that first and last 100bp were not mutated, which was acheived with the
+-5 and -3 flags of `mutate`.
 
 Example output:
 ```
