@@ -131,7 +131,6 @@ def run(args):
             else:
                 print(f"{bc} done")
     
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(prog="fauxion build")
     add_arguments(parser)
