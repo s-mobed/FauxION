@@ -2,7 +2,7 @@
 import argparse, subprocess, sys
 
 # available subcommands
-COMMANDS = ("mutate", "build", "batchbuild")
+COMMANDS = ("mutate", "build", "batchbuild", "phygen", "view")
 
 
 def main():
