@@ -1,6 +1,6 @@
 import io, os , re, random
 import argparse, subprocess, yaml, shutil
-from collections import Counter
+from collections import Counter, defaultdict
 from Bio import SeqIO
 
 def add_arguments(parser):
@@ -118,35 +118,45 @@ def run(args):
     # suffixes of reference leaves, which are saved only once
     REF_SUFFIXES = tuple(str(s) for s in params["REF_SUFFIXES"])
 
+    records = defaultdict(list)
+
+    # Tidying seq-gen's combined fasta output
+    fasta_dir = os.path.join(OUTPUT_PATH, PREFIX, "fasta")
+
+    os.makedirs(fasta_dir, exist_ok=True)
+
+
     for record in SeqIO.parse(io.StringIO(result.stdout), "fasta"):
         leaf = record.id
 
-         # saving reference only once
+        # skipping empty leaf
+        if leaf == "":
+            continue
 
+        # saving reference only once
         if leaf.endswith(REF_SUFFIXES):
             if leaf in ref_written:
-                continue         
+                continue
             ref_written.add(leaf)
 
         counts[leaf] += 1
-        n = counts[leaf]
-        name = f"{leaf}_{n}"
+        name = f"{leaf}_{counts[leaf]}"
         alt_seq = str(record.seq).upper()
 
         record.id = name
         record.description = ""
+        records[leaf].append(record)
 
-        # Tidying seq-gen's combined fasta output
-        fasta_dir = os.path.join(OUTPUT_PATH, PREFIX, leaf, "fasta")
-        vcf_dir = os.path.join(OUTPUT_PATH, PREFIX, leaf, "vcf")
-        os.makedirs(fasta_dir, exist_ok=True)
+        # VCF group per leaf
+        vcf_dir = os.path.join(OUTPUT_PATH, PREFIX, "vcf", leaf)
         os.makedirs(vcf_dir, exist_ok=True)
 
-        SeqIO.write(record, os.path.join(fasta_dir, f"{name}.fasta"), "fasta")
+        # one VCF per replicate, so nothing is overwritten
         write_vcf(os.path.join(vcf_dir, f"{name}.vcf"), chrom, ref_seq, alt_seq)
 
-    print(f"Wrote {n} sequences and {n} VCFs to {OUTPUT_PATH}")
-
+    # one FASTA per leaf, holding all of its replicates
+    for leaf, recs in records.items():
+        SeqIO.write(recs, os.path.join(fasta_dir, f"{leaf}.fasta"), "fasta")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(prog="fauxion mutate")
