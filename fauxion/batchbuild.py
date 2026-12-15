@@ -53,6 +53,9 @@ def run(args):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(prog="fauxion batchbuild")
+    parser = argparse.ArgumentParser(
+        prog="fauxion batchbuild",
+        description="Build simulated runs for every valid recipe in a directory.",
+    )
     add_arguments(parser)
     run(parser.parse_args())

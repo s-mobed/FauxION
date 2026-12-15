@@ -159,6 +159,9 @@ def run(args):
         SeqIO.write(recs, os.path.join(fasta_dir, f"{leaf}.fasta"), "fasta")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(prog="fauxion mutate")
+    parser = argparse.ArgumentParser(
+        prog="fauxion mutate",
+        description="Generate mutated reference FASTA sequences and ground-truth VCF files.",
+    )
     add_arguments(parser)
     run(parser.parse_args())

@@ -132,6 +132,9 @@ def run(args):
                 print(f"{bc} done")
     
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(prog="fauxion build")
+    parser = argparse.ArgumentParser(
+        prog="fauxion build",
+        description="Build FASTQ reads for one simulated barcoded sequencing run.",
+    )
     add_arguments(parser)
     run(parser.parse_args())

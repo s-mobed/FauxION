@@ -70,6 +70,9 @@ def run(args):
         print(f"{s + 1:>7}-{e:<9}{m:>9.3f}{sdv:>9.3f}{m / wl:>9.4f}  {bar}")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(prog="fauxion build")
+    parser = argparse.ArgumentParser(
+        prog="fauxion view",
+        description="Inspect average windowed variant distributions across VCF files.",
+    )
     add_arguments(parser)
     run(parser.parse_args())

@@ -233,7 +233,10 @@ def run(args):
     print(f"Wrote {out_path}")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(prog="fauxion phygen")
+    parser = argparse.ArgumentParser(
+        prog="fauxion phygen",
+        description="Generate seq-gen phylogenetic tree input for mutation simulation.",
+    )
     add_arguments(parser)
     run(parser.parse_args())
     
