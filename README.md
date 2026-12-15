@@ -21,12 +21,6 @@ conda activate simulation
 pip install -e .
 ```
 
-The Python environment provides Biopython, NumPy, and PyYAML. NumPy is used by
-`phygen` and `view`.
-
-The package depends on the external `seq-gen` and `badread` executables; they
-are not installed by `pip install -e .`.
-
 ## Commands
 
 Run these commands from the FauxION directory so default configuration paths
