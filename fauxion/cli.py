@@ -26,7 +26,7 @@ def main():
     parser = argparse.ArgumentParser(
         prog="fauxion",
         description=BANNER + "\nONT barcoded sequencing run simulation tool",
-        epilog="Run 'fauxion <command> --help' for module options. \nversion: 0.1.2",
+        epilog="Run 'fauxion <command> --help' for module options. \nversion: 0.1.3",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 

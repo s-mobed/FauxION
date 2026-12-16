@@ -1,6 +1,6 @@
 import argparse
 import subprocess
-import csv, os, yaml
+import csv, os, shutil, yaml
 from datetime import datetime
 from Bio import SeqIO
 import random
@@ -45,9 +45,11 @@ def run(args):
     RUN_DIR = os.path.join(args.output,args.name)
     REF_DIR = os.path.join(RUN_DIR,"barcode_references")
     FASTQ_DIR = os.path.join(RUN_DIR,"fastq_pass")
+    GT_VCF_DIR = os.path.join(RUN_DIR, "GT_VCFs")
     os.makedirs(RUN_DIR, exist_ok=True)
     os.makedirs(REF_DIR, exist_ok=True)
     os.makedirs(FASTQ_DIR, exist_ok=True)
+    os.makedirs(GT_VCF_DIR, exist_ok=True)
 
     # parsing config
     params = {}
@@ -106,7 +108,18 @@ def run(args):
                 serotype = combo.split("_")[0]
                 fasta = os.path.join(args.mutants, serotype, "fasta", combo + ".fasta")
                 pool = list(SeqIO.parse(fasta, "fasta"))
+                if not pool:
+                    raise ValueError(f"No FASTA sequences found in {fasta}")
                 record = random.choice(pool)
+                vcf = os.path.join(
+                    args.mutants, serotype, "vcf", combo, f"{record.id}.vcf"
+                )
+                if not os.path.isfile(vcf):
+                    raise FileNotFoundError(
+                        f"VCF for selected sequence {record.id!r} in barcode "
+                        f"{barcode!r} not found: {vcf}"
+                    )
+                shutil.copy2(vcf, os.path.join(GT_VCF_DIR, f"{barcode}_{record.id}.vcf"))
                 record.description = f"depth={abun}"
                 selected.append(record)
 

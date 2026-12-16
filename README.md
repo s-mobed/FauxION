@@ -77,7 +77,10 @@ fauxion build \
 The `--name` option is optional; by default, the output folder is named
 `DDNS_run_YYYY-MM-DD`. Other options are `--config` (default:
 `configs/runbuilder_config.yaml`), `--recipe`, `--mutants`, and `--output`.
-The `--mutants` option is the output directory of the mutation command.
+The `--mutants` option is the selected mutant collection directory. For a
+database laid out as `mutant_db/coarse_flat/sabin1/fasta/...`, pass
+`mutant_db/coarse_flat`; the builder resolves each recipe combination under
+`<mutants>/<serotype>/fasta/`.
 
 The recipe CSV must have these columns, in this order:
 
@@ -118,14 +121,18 @@ The output run directory contains:
 ├── barcodes.csv
 ├── barcode_references/
 │   └── <barcode>_ref.fasta
+├── GT_VCFs/
+│   └── <barcode>_<selected_sequence>.vcf
 └── fastq_pass/
     └── <barcode>/
         └── <barcode>.fastq
 ```
 
 The builder chooses a random sequence from each requested mutant FASTA,
-records its abundance as depth, combines the selections into a per-barcode
-reference, and runs Badread. Up to eight barcode simulations run concurrently.
+copies the matching ground-truth VCF into `GT_VCFs/` with the barcode as a
+filename prefix, records its abundance as depth, combines the selections into
+a per-barcode reference, and runs Badread. Up to eight barcode simulations run
+concurrently.
 
 ### Build runs from a directory of recipes
 
