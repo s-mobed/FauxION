@@ -19,18 +19,14 @@ BANNER = r"""
 """
 
 def main():
-    if (
-        len(sys.argv) > 2
-        and sys.argv[1] in COMMANDS
-        and any(arg in ("-h", "--help") for arg in sys.argv[2:])
-    ):
+    if len(sys.argv) > 1 and sys.argv[1] in COMMANDS:
         cmd = [sys.executable, "-m", f"fauxion.{sys.argv[1]}"] + sys.argv[2:]
         sys.exit(subprocess.run(cmd).returncode)
 
     parser = argparse.ArgumentParser(
         prog="fauxion",
         description=BANNER + "\nONT barcoded sequencing run simulation tool",
-        epilog="Run 'fauxion <command> --help' for module options. \nversion: 0.1.1",
+        epilog="Run 'fauxion <command> --help' for module options. \nversion: 0.1.2",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 

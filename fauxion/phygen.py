@@ -185,12 +185,13 @@ def make_tree(prefix, divergences):
     empty-named leaf (:0.0) closes the ladder, as in the example.
     """
     prefix = re.sub(r"[\s:;,()\[\]]", "_", prefix)
-    bl = [f"{d:.3f}" for d in divergences]
+    bl = [f"{d:.2f}" for d in divergences]
     n = len(divergences)
 
-    tree = f"({prefix}_{n-1:02d}:{bl[-1]},:0.0)"
+    tree = f"({prefix}_{bl[-1].replace(".", "")}:{bl[-1]},:0.0)"
     for i in range(n - 2, -1, -1):
-        tree = f"({prefix}_{i:02d}:{bl[i]},{tree}:0.0)"
+        leaf_div = str(bl[i]).replace(".", "")
+        tree = f"({prefix}_{leaf_div}:{bl[i]},{tree}:0.0)"
     return tree + ";"
 
 
